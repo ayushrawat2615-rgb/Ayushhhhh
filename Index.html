@@ -1,0 +1,243 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Index.html</title>
+<meta name="claude:search" content="A 3D Christmas wish story. A girl walks to a gift under a decorated tree, the viewer chooses yes or no, and jhumkas, bangles, a necklace, a dress and a heart appear.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Nunito:wght@400;700&display=swap">
+<style>
+/* full-screen 3D scene with one card of words at the bottom */
+:root{color-scheme:dark;--deep:#0a1630;--card:rgba(12,24,52,.86);--snow:#f4f7ff;--gold:#f6c453}
+html,body{height:100%;margin:0;background:var(--deep);overflow:hidden}
+body{color:var(--snow);font:17px/1.55 Nunito,system-ui,sans-serif;text-align:center}
+canvas{position:fixed;inset:0;display:block}
+#ui{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));pointer-events:none}
+#ui.mid{justify-content:center}
+#card{pointer-events:auto;width:100%;max-width:480px;max-height:70%;overflow:auto;box-sizing:border-box;padding:20px;background:var(--card);border:1px solid var(--gold);border-radius:22px;box-shadow:0 0 40px rgba(246,196,83,.25);animation:in .6s}
+@keyframes in{from{opacity:.2;transform:translateY(24px)}}
+h1,h2{font-family:"Berkshire Swash",cursive;font-weight:400;color:var(--gold);line-height:1.2;margin:0 0 8px}
+h1{font-size:2.3rem}h2{font-size:1.6rem}p{margin:8px 0}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+button{font:700 1rem Nunito,system-ui,sans-serif;border:2px solid var(--gold);border-radius:99px;padding:10px 28px;cursor:pointer;background:var(--gold);color:var(--deep)}
+button.alt{background:transparent;color:var(--snow)}
+button:focus-visible{outline:3px solid var(--snow);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){#card{animation:none}}
+</style>
+<div id="ui" class="mid"><div id="card" aria-live="polite"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const card=document.getElementById('card'),ui=document.getElementById('ui');
+const wishHTML=`<h2>My Christmas wish for you</h2><p>I've felt that something might be on your mind lately. You don't have to explain it. I just hope today feels a little lighter, and that you smile the way you should. If you ever want to talk, I'm here to listen.</p><p>Merry Christmas.<br>From your pro teammate 😁😜</p>`;
+function show(html,buttons=[],mid=false){
+ card.innerHTML=html+'<div class="row"></div><p class="reply"></p>';ui.className=mid?'mid':'';
+ card.style.animation='none';card.offsetWidth;card.style.animation='';
+ buttons.forEach(([label,fn,alt])=>{const b=document.createElement('button');b.textContent=label;if(alt)b.className='alt';b.onclick=fn;card.querySelector('.row').appendChild(b)});
+}
+const reply=t=>card.querySelector('.reply').textContent=t;
+let state='start',t0=0,giftIndex=0,world=null;
+const go=s=>{state=s;t0=performance.now()/1000};
+
+const gifts=[
+ ['Jhumkas','So they can swing every time you laugh.'],
+ ['Bangles','A little colour and a little music for your wrists.'],
+ ['Necklace','Something that shines, for someone who does too.'],
+ ['Pretty dress','For a day when you want to feel extra nice.'],
+ ['One more','A free pass to talk, rant or sit quietly. I will listen. It never expires.']
+];
+function start(){show('<h1>Merry Christmas, Rakhi</h1><p>A little surprise is waiting for you under the tree.</p>',[['Begin',santa]],true)}
+function santa(){go('santa');const hello='<h2>Ho ho ho!</h2><p>Merry Christmas, Rakhi! 🎅</p>';show(hello);const begun=t0;
+ setTimeout(()=>{if(state==='santa'&&t0===begun)show(hello+'<p>I brought some gifts for you.</p>',[['Next',wishes]])},world?6800:400)}
+function wishes(){go('wishes');show('<h1>Merry Christmas!</h1><p>Wishing you warm mornings, sweet things to eat, and people who make you feel at home.</p><p>May your heart feel light today and your smile come easily.</p>',[['See your surprise',walk]],true)}
+function walk(){go('walk');show('<p>Someone is going to check under the tree...</p>');if(!world)setTimeout(ask,600)}
+function ask(){go('ask');show('<h2>There is a gift for you</h2><p>Do you want to open it?</p>',[['Yes',open],['No',()=>reply("That's okay. No pressure at all. It will wait here until you feel like it."),true]])}
+function open(){go('open');show('<p>Opening your gift...</p>');setTimeout(()=>gift(0),1600)}
+function gift(i){
+ giftIndex=i;go('gift');const [n,d]=gifts[i];
+ show(`<h2>${n}</h2><p>${d}</p>`,[[i<4?'Next gift':'One last thing',i<4?()=>gift(i+1):tryAsk]]);
+}
+function tryAsk(){go('try');show('<h2>Want to try them on?</h2><p>Your jhumkas, bangles, necklace and dress are ready.</p>',[['Yes',wear],['No',last,true]])}
+function wear(){go('dance');show('<h2>You look so pretty!</h2><p>Time for a happy Christmas dance.</p>',[['One last thing',last]])}
+function last(){
+ go('last');
+ show(wishHTML+'<p><b>Did this make you smile a little?</b></p>',[['Yes',()=>reply('Then my Christmas wish already came true.')],['Not yet',()=>reply("That's alright. You don't have to force it. I'm still here."),true],['Watch again',start,true]],true);
+}
+
+function build(){
+ const T=THREE,R=new T.WebGLRenderer({antialias:false,powerPreference:'low-power'});
+ R.setPixelRatio(Math.min(devicePixelRatio,1.5));R.outputEncoding=T.sRGBEncoding;
+ document.body.prepend(R.domElement);
+ const scene=new T.Scene();scene.background=new T.Color(0x0a1630);scene.fog=new T.Fog(0x0a1630,22,45);
+ const cam=new T.PerspectiveCamera(38,1,.1,60);
+ const resize=()=>{R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};
+ addEventListener('resize',resize);resize();
+ scene.add(new T.HemisphereLight(0xbcd2ff,0x3a2a22,.7));
+ const sun=new T.DirectionalLight(0xfff0d8,.85);sun.position.set(3,7,6);scene.add(sun);
+ const warm=new T.PointLight(0xffb45a,.9,9);warm.position.set(1,2,2);scene.add(warm);
+
+ // phones have little memory, so identical materials and shapes are made once
+ const mats={},geos={};
+ const M=(c,r=.7,m=0,e=0)=>mats[[c,r,m,e]]||(mats[[c,r,m,e]]=new T.MeshPhongMaterial({color:new T.Color(c).convertSRGBToLinear(),shininess:(1-r)*90+m*40,specular:new T.Color(m?0x886633:0x222222),emissive:new T.Color(e).convertSRGBToLinear()}));
+ const G=(type,...a)=>geos[[type,...a]]||(geos[[type,...a]]=new T[type](...a));
+ const add=(p,g,m,x=0,y=0,z=0)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);p.add(o);return o};
+ const ball=(p,r,m,x,y,z)=>add(p,G('SphereGeometry',r,r<.1?8:20,r<.1?6:14),m,x,y,z);
+ const cyl=(p,a,b,h,m,x,y,z)=>add(p,G('CylinderGeometry',a,b,h,12),m,x,y,z);
+ const box=(p,w,h,d,m,x,y,z)=>add(p,G('BoxGeometry',w,h,d),m,x,y,z);
+ const ring=(p,r,t,m,x,y,z)=>add(p,G('TorusGeometry',r,t,6,32),m,x,y,z);
+ const lathe=(p,pts,m,x=0,y=0,z=0)=>{m.side=T.DoubleSide;return add(p,new T.LatheGeometry(pts.map(a=>new T.Vector2(a[0],a[1])),24),m,x,y,z)};
+ const group=(p,x=0,y=0,z=0)=>{const g=new T.Group();g.position.set(x,y,z);p.add(g);return g};
+ const gold=M('#f2c14e',.28,.65,'#3a2600'),red=M('#c22f4f',.45),white=M('#f7f7ff',.8),ruby=M('#e0245e',.15,.4,'#40000f'),pearl=M('#fff6ea',.2,.3,'#222018');
+
+ const floor=add(scene,new T.CircleGeometry(30,32),M('#c9d6f2',1));floor.rotation.x=-Math.PI/2;
+
+ const tree=group(scene,1.1,0,-.4),leaf=M('#17624a',.9),lights=[];
+ cyl(tree,.18,.24,1.1,M('#6b4128'),0,.55,0);
+ [[1.55,1.3,1.6],[1.28,1.2,2.25],[1,1.1,2.85],[.7,1,3.4]].forEach(([r,h,y],n)=>{
+  add(tree,new T.ConeGeometry(r,h,24),leaf,0,y,0);
+  for(let k=0;k<28;k++){const a=k/28*Math.PI*2;const tip=add(tree,G('ConeGeometry',.11,.4,5),leaf,Math.cos(a)*r*.93,y-h/2+.06,Math.sin(a)*r*.93);tip.rotation.set(Math.sin(a)*2.1,0,-Math.cos(a)*2.1)}
+  for(let k=0;k<9;k++){const a=k/9*Math.PI*2+n,q=r*.68;ball(tree,.09,[gold,red,M('#3f7fd0',.2,.5)][k%3],Math.cos(a)*q,y-h*.17,Math.sin(a)*q)}
+  for(let k=0;k<12;k++){const a=k/12*Math.PI*2+n*.4,q=r*.56;const m=M(['#ffd27a','#ff7a9a','#8fd0ff'][k%3],.4,0,'#ffb040');lights.push(m);ball(tree,.035,m,Math.cos(a)*q,y+h*.02,Math.sin(a)*q)}
+ });
+ const star=new T.Shape();for(let k=0;k<10;k++){const a=k*Math.PI/5+Math.PI/2,r=k%2?.12:.3;star[k?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}
+ add(tree,new T.ExtrudeGeometry(star,{depth:.08,bevelEnabled:false}),M('#ffd76a',.3,.4,'#a06a00'),0,4.05,-.04);
+ const drops=[];
+ const present=(p,x,y,z,s,c)=>{const g=group(p,x,y,z);drops.push([g,g.position.clone()]);const m=M(c,.5);box(g,s,s*.8,s,m,0,s*.4,0);box(g,s*.16,s*.82,s*1.02,gold,0,s*.4,0);
+  const lid=group(g,0,s*.82,0);box(lid,s*1.1,s*.18,s*1.1,m,0,0,0);box(lid,s*.17,s*.2,s*1.12,gold,0,0,0);box(lid,s*1.12,s*.2,s*.17,gold,0,0,0);
+  [-1,1].forEach(d=>{const b=ring(lid,s*.16,s*.04,gold,d*s*.14,s*.2,0);b.rotation.y=d*.6});return {g,lid}};
+ present(tree,-1.15,0,.5,.45,'#2f6fb4');present(tree,1.1,0,.7,.55,'#1f7a5c');present(tree,.95,0,-.6,.6,'#7a4bb3');
+ const main=present(tree,-.15,0,1.45,.75,'#c22f4f');
+
+ // the girl
+ const girl=group(scene,-4,0,1.4),body=group(girl),skin=M('#f0bd98',.75),hair=M('#3a2018',.55),dress=M('#d63f6a',.65),dark=M('#2a1712',.3);
+ const legs=[-.15,.15].map(x=>{const l=group(body,x,.85,0);cyl(l,.085,.065,.7,skin,0,-.37,0);const s=ball(l,.11,red,0,-.74,.05);s.scale.set(1,.7,1.5);return l});
+ lathe(body,[[.56,.62],[.5,.72],[.3,1.15],[.19,1.35],[.24,1.55],[.2,1.72],[.07,1.8]],dress);
+ const hem=ring(body,.555,.03,white,0,.63,0);hem.rotation.x=Math.PI/2;
+ const sash=ring(body,.2,.035,gold,0,1.35,0);sash.rotation.x=Math.PI/2;
+ const arms=[-1,1].map(d=>{const a=group(body,d*.25,1.66,0);ball(a,.11,dress,0,0,0);cyl(a,.06,.045,.62,skin,0,-.33,0);ball(a,.065,skin,0,-.68,0);ring(a,.055,.012,gold,0,-.58,0).rotation.x=Math.PI/2;a.rotation.z=d*.25;return a});
+ cyl(body,.07,.08,.16,skin,0,1.85,0);
+ const head=group(body,0,2.2,0);
+ ball(head,.36,skin,0,0,0).scale.set(.96,1.04,.94);
+ add(head,new T.SphereGeometry(.385,32,24,0,Math.PI*2,0,Math.PI*.36),hair,0,.01,-.01);
+ add(head,new T.SphereGeometry(.39,32,24,Math.PI*.9,Math.PI*1.2,0,Math.PI*.75),hair,0,0,-.02);
+ lathe(head,[[.24,-.75],[.34,-.45],[.36,-.1],[.3,.1]],hair,0,0,-.14).scale.z=.55;
+ [-1,1].forEach(d=>{
+  const lock=ball(head,.11,hair,d*.31,-.16,.05);lock.scale.set(.7,2.6,.9);
+  const eye=ball(head,.052,white,d*.13,.0,.315);eye.scale.set(1.1,1.25,.6);
+  ball(head,.033,dark,d*.13,-.005,.345);ball(head,.011,white,d*.13+.014,.014,.375);
+  const brow=ring(head,.065,.01,hair,d*.13,.05,.335);brow.geometry=new T.TorusGeometry(.065,.01,8,20,Math.PI*.7);brow.rotation.z=Math.PI*.15;
+  const cheek=ball(head,.05,M('#ef8f86',.9),d*.2,-.11,.275);cheek.scale.set(1.2,.6,.3);
+  ball(head,.035,gold,d*.355,-.12,.02);
+ });
+ ball(head,.028,skin,0,-.07,.345);
+ add(head,new T.TorusGeometry(.075,.012,8,24,Math.PI*.8),M('#b33a4a',.4),0,-.13,.32).rotation.z=Math.PI*1.1;
+ const hat=group(head,0,.3,-.03);hat.rotation.z=-.3;
+ add(hat,new T.ConeGeometry(.27,.5,32),red,0,.22,0);ring(hat,.27,.055,white,0,0,0).rotation.x=Math.PI/2;ball(hat,.08,white,0,.49,0);
+
+ // what she wears after saying yes
+ const outfit=[],wearOn=p=>{const w=group(p);w.visible=false;outfit.push(w);return w};
+ const gown=wearOn(body);
+ lathe(gown,[[.72,.22],[.61,.55],[.4,1],[.22,1.36],[.265,1.56],[.215,1.73]],M('#d63f8a',.5));
+ [[.72,.22],[.215,1.36]].forEach(([r,y])=>ring(gown,r,.03,gold,0,y,0).rotation.x=Math.PI/2);
+ for(let k=0;k<60;k++){const a=k*2.4,y=.3+k*.016,r=y<.55?.72-(y-.22)*.33:y<1?.61-(y-.55)*.47:.4-(y-1)*.5;ball(gown,.022,pearl,Math.cos(a)*(r+.01),y,Math.sin(a)*(r+.01))}
+ const neck=wearOn(body),nc=new T.CatmullRomCurve3([[-.13,1.8,.1],[-.1,1.7,.23],[0,1.6,.29],[.1,1.7,.23],[.13,1.8,.1]].map(a=>new T.Vector3(...a)));
+ add(neck,new T.TubeGeometry(nc,40,.012,8),gold);nc.getSpacedPoints(16).forEach(v=>ball(neck,.022,pearl,v.x,v.y,v.z));ball(neck,.05,ruby,0,1.55,.29);
+ const ears=wearOn(head);
+ [-.4,.4].forEach(x=>{const e=group(ears,x,-.15,.08);ball(e,.035,ruby,0,0,0);lathe(e,[[.09,-.17],[.085,-.12],[.055,-.07],[.008,-.04]],gold.clone());
+  for(let k=0;k<8;k++){const a=k/8*Math.PI*2;ball(e,.018,pearl,Math.cos(a)*.09,-.195,Math.sin(a)*.09)}});
+ arms.forEach(a=>{const w=wearOn(a);['#c22f4f','#f2c14e','#1f9a6c','#f2c14e','#c22f4f'].forEach((c,i)=>ring(w,.066,.012,c==='#f2c14e'?gold:M(c,.15,.45),0,-.46-i*.032,0).rotation.x=Math.PI/2)});
+
+ // Santa, his sleigh and three reindeer, facing right
+ const sleigh=group(scene,-10,5,2),brown=M('#8a5a34',.85),tan=M('#d9b58a',.85),black=M('#1b1411',.4),deerLegs=[];
+ box(sleigh,1.25,.14,.8,red,-1.6,0,0);[-.42,.42].forEach(z=>{box(sleigh,1.2,.4,.07,red,-1.6,.24,z);box(sleigh,1.24,.06,.09,gold,-1.6,.46,z);
+  box(sleigh,1.6,.06,.06,gold,-1.55,-.32,z);ring(sleigh,.14,.03,gold,-.74,-.18,z);[-2,-1.2].forEach(x=>cyl(sleigh,.025,.025,.3,gold,x,-.18,z))});
+ box(sleigh,.1,.7,.85,red,-2.22,.38,0);box(sleigh,.1,.4,.85,red,-.97,.24,0);
+ ball(sleigh,.33,M('#6b7d3a',.9),-1.95,.55,0);ball(sleigh,.09,gold,-1.95,.9,0);
+ const claus=group(sleigh,-1.45,.1,0);ball(claus,.33,red,0,.35,0).scale.set(1,1.15,1);ring(claus,.31,.045,black,0,.3,0).rotation.x=Math.PI/2;
+ ball(claus,.22,skin,.03,.86,0);ball(claus,.19,white,.14,.72,0).scale.set(.8,1.1,1.1);ball(claus,.055,M('#e58a80'),.25,.84,0);
+ [-.09,.09].forEach(z=>{ball(claus,.028,black,.22,.91,z);ball(claus,.07,white,.23,.79,z*.8).scale.set(.7,.6,1.2)});
+ const cap=group(claus,0,1.03,0);cap.rotation.z=.4;add(cap,new T.ConeGeometry(.18,.38,24),red,0,.17,0);ring(cap,.18,.045,white,0,0,0).rotation.x=Math.PI/2;ball(cap,.065,white,0,.38,0);
+ const wave=group(claus,0,.55,.33);cyl(wave,.07,.08,.45,red,0,.2,0);ball(wave,.085,white,0,.45,0);
+ [0,1,2].forEach(n=>{const d=group(sleigh,.1+n*1.05,.05+n*.08,n%2?-.18:.18);
+  ball(d,.24,brown,0,.2,0).scale.set(1.5,.9,.85);ball(d,.1,tan,-.36,.28,0);
+  cyl(d,.08,.11,.36,brown,.3,.42,0).rotation.z=-.6;ball(d,.15,brown,.44,.62,0);ball(d,.085,tan,.57,.57,0);
+  ball(d,.038,n===2?M('#ff2a2a',.3,0,'#c00000'):black,.66,.58,0);
+  [-1,1].forEach(k=>{ball(d,.025,black,.53,.67,k*.085);ball(d,.05,brown,.38,.74,k*.12).scale.set(.6,1.4,.8);
+   const a=group(d,.42,.74,k*.07);a.rotation.x=k*.4;cyl(a,.018,.024,.36,tan,0,.18,0);[[.07,.18,-.8],[-.06,.28,.8]].forEach(v=>cyl(a,.013,.016,.16,tan,v[0],v[1],0).rotation.z=v[2])});
+  ring(d,.11,.025,red,.29,.38,0).rotation.set(Math.PI/2,-.6,0);ball(d,.04,gold,.39,.32,0);
+  [[.22,.11],[.22,-.11],[-.22,.11],[-.22,-.11]].forEach(([x,z],i)=>{const l=group(d,x,.12,z);cyl(l,.04,.03,.42,brown,0,-.2,0);ball(l,.04,black,0,-.42,0);deerLegs.push([l,n+(i<2?0:2)])})});
+ add(sleigh,new T.TubeGeometry(new T.CatmullRomCurve3([[-1.15,.55,.2],[-.3,.3,.3],[.4,.4,.35],[1.5,.55,.05],[2.5,.6,.3]].map(a=>new T.Vector3(...a))),60,.012,6),gold);
+
+ // jewellery and other gifts, shown one at a time
+ const show3d=group(scene,0,2.5,2.6),items=[];
+ const item=()=>{const g=group(show3d);g.visible=false;items.push(g);return g};
+ let g=item();[-.32,.32].forEach(x=>{const e=group(g,x,.3,0);ball(e,.09,gold,0,0,0);ball(e,.045,ruby,0,0,.08);ring(e,.05,.015,gold,0,-.13,0);
+  lathe(e,[[.26,-.52],[.24,-.4],[.17,-.29],[.02,-.19]],gold.clone());ring(e,.26,.025,gold,0,-.52,0).rotation.x=Math.PI/2;
+  for(let k=0;k<14;k++){const a=k/14*Math.PI*2;ball(e,.033,pearl,Math.cos(a)*.26,-.6,Math.sin(a)*.26);ball(e,.02,ruby,Math.cos(a)*.21,-.38,Math.sin(a)*.21)}});
+ g=item();['#c22f4f','#f2c14e','#1f9a6c','#f2c14e','#c22f4f','#f2c14e'].forEach((c,i)=>{const y=i*.11-.28;const b=ring(g,.45,.035,c==='#f2c14e'?gold:M(c,.15,.45),0,y,0);b.rotation.x=Math.PI/2;
+  for(let k=0;k<20;k++){const a=k/20*Math.PI*2;ball(b,.016,pearl,Math.cos(a)*.485,Math.sin(a)*.485,0)}});
+ g=item();const curve=new T.CatmullRomCurve3([[-.55,.55],[-.42,0],[0,-.28],[.42,0],[.55,.55]].map(p=>new T.Vector3(p[0],p[1],0)));
+ add(g,new T.TubeGeometry(curve,60,.018,8),gold);curve.getSpacedPoints(30).forEach(p=>ball(g,.038,pearl,p.x,p.y,0));
+ ring(g,.13,.03,gold,0,-.45,0);const gem=add(g,new T.OctahedronGeometry(.11),ruby,0,-.45,0);gem.scale.set(1,1.3,.6);ball(g,.05,ruby,0,-.67,0);
+ g=item();lathe(g,[[.56,-.7],[.45,-.45],[.24,0],[.17,.18],[.26,.42],[.24,.55]],M('#d63f8a',.55));
+ ring(g,.18,.04,gold,0,.17,0).rotation.x=Math.PI/2;ring(g,.555,.025,gold,0,-.69,0).rotation.x=Math.PI/2;
+ [-.17,.17].forEach(x=>cyl(g,.018,.018,.28,gold,x,.68,0));for(let k=0;k<24;k++){const a=k*2.4,y=-.6+k*.022,r=.53-(y+.6)*.42;ball(g,.022,pearl,Math.cos(a)*r,y,Math.sin(a)*r)}
+ g=item();const h=new T.Shape();h.moveTo(0,-.5);h.bezierCurveTo(-.95,.1,-.45,.75,0,.28);h.bezierCurveTo(.45,.75,.95,.1,0,-.5);
+ add(g,new T.ExtrudeGeometry(h,{depth:.16,bevelEnabled:true,bevelSize:.06,bevelThickness:.06,bevelSegments:5}),ruby,0,0,-.08);
+ const glow=ring(show3d,.85,.012,M('#ffd76a',.3,0,'#c08a20'),0,0,-.3);
+
+ const n=220,pos=new Float32Array(n*3);for(let i=0;i<n;i++)pos.set([(Math.random()-.5)*18,Math.random()*9,(Math.random()-.5)*12],i*3);
+ const sg=new T.BufferGeometry();sg.setAttribute('position',new T.BufferAttribute(pos,3));
+ scene.add(new T.Points(sg,new T.PointsMaterial({color:0xffffff,size:.045,transparent:true,opacity:.85})));
+
+ const look=new T.Vector3(0,1.8,0),ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
+ let prev=performance.now()/1000;
+ let lost=false;
+ R.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;world=false;R.domElement.remove()});
+ (function frame(){
+  if(lost)return;requestAnimationFrame(frame);const now=performance.now()/1000;if(now-prev<.03)return;const dt=Math.min(now-prev,.05),t=now-t0;prev=now;
+  const narrow=Math.max(1,.95/cam.aspect);
+  let walking=false;
+  if(state==='start'||state==='santa'||state==='wishes'){girl.position.set(-4,0,1.4);main.lid.position.set(0,.615,0);main.lid.rotation.set(0,0,0)}
+  if(state==='walk'){const k=Math.min(t/4,1);girl.position.x=-4+3.6*k;girl.position.z=1.4+.4*k;girl.rotation.y=k<1?1.45:.5;walking=k<1;if(k>=1)ask()}
+  if(state==='ask'){girl.position.set(-.4,0,1.8);girl.rotation.y+=(.35-girl.rotation.y)*.05}
+  const swing=walking?Math.sin(now*8)*.55:0;
+  legs[0].rotation.x=swing;legs[1].rotation.x=-swing;arms[0].rotation.x=-swing*.8;arms[1].rotation.x=swing*.8;
+  if(state==='ask'){arms[1].rotation.x=-.9+Math.sin(now*2)*.06}
+  if(state==='open'){const k=ease(t/1.3);main.lid.position.set(0,.615+k*1.1,-k*.4);main.lid.rotation.x=-k*1.4;arms.forEach((a,i)=>a.rotation.z=(i?1:-1)*(.25+k*1.9))}
+  if(state!=='open')arms.forEach((a,i)=>a.rotation.z=(i?1:-1)*.25);
+  if(state==='start'||state==='santa'||state==='wishes'||state==='walk')outfit.forEach(w=>w.visible=false);
+  if(state==='dance')outfit.forEach(w=>w.visible=true);
+  if(state==='try'){girl.position.set(-1,0,2.4);girl.rotation.y=.2}
+  body.position.y=walking?Math.abs(Math.sin(now*8))*.06:Math.sin(now*2)*.012;
+  head.rotation.z=Math.sin(now*1.3)*.04;
+  if(state==='dance'){const b=now*5;girl.position.set(-1+Math.sin(b/2)*.25,0,2.4);girl.rotation.y=t%6>4.5?(t%6-4.5)/1.5*Math.PI*2:Math.sin(b/2)*.35;
+   body.position.y=Math.abs(Math.sin(b))*.3;head.rotation.z=Math.sin(b)*.14;
+   arms.forEach((a,i)=>{a.rotation.x=0;a.rotation.z=(i?1:-1)*(2+Math.sin(b+i*Math.PI)*.6)});
+   legs[0].rotation.x=Math.sin(b)*.3;legs[1].rotation.x=-Math.sin(b)*.3}
+  const showing=state==='gift';
+  show3d.visible=showing;items.forEach((o,i)=>{o.visible=showing&&i===giftIndex;if(o.visible){o.scale.setScalar(.2+.8*ease(t/.7));o.rotation.y=Math.sin(now*1.1)*.7}});
+  glow.rotation.z=now*.4;
+  lights.forEach((m,i)=>m.emissiveIntensity=.6+.5*Math.sin(now*3+i));
+  for(let i=0;i<n;i++){pos[i*3+1]-=dt*(.35+(i%5)*.07);if(pos[i*3+1]<0)pos[i*3+1]=9}sg.attributes.position.needsUpdate=true;
+  let p=[0,2.6,9.5*narrow],l=[0,1.8,0];
+  if(state==='ask'||state==='open'){p=[.2,2.3,7.6*narrow];l=[.2,.5,1]}
+  if(state==='walk')l=[0,1.2,0];
+  if(state==='try'||state==='dance'){p=[-.8,2.2,2.6+5.2*narrow];l=[-1,.8,2.4]}
+  sleigh.visible=state==='santa'||state==='wishes'&&t<2.5;
+  if(state==='santa'){const k=ease(t/4);sleigh.position.set(-10+9.8*k,5.2-2.3*k+Math.sin(now*2.4)*.12,2);sleigh.rotation.z=Math.sin(now*2.4+1)*.04;p=[0,3,10.5*narrow];l=[0,1.1,0]}
+  if(state==='wishes'){const k=t/2.5;sleigh.position.set(-.2+10*k*k,2.9+3*k,2)}
+  drops.forEach(([g,home],i)=>{
+   const k=state==='santa'?(t-4-i*.5)/1.2:state==='start'?-1:1;g.visible=k>0;
+   if(k>=1){g.position.copy(home);g.rotation.y=0}
+   else if(k>0){g.position.set(-2.9+(home.x+2.9)*k,3.1*(1-k*k),2.4+(home.z-2.4)*k);g.rotation.y=(1-k)*5}});
+  deerLegs.forEach(([g,ph])=>g.rotation.z=Math.sin(now*9+ph*1.3)*.7);wave.rotation.x=.5+Math.sin(now*7)*.4;
+  if(showing){p=[0,2.6,2.6+4.4*narrow];l=[0,1.95,2.6]}
+  cam.position.lerp(new T.Vector3(...p),.08);look.lerp(new T.Vector3(...l),.1);cam.lookAt(look);
+  R.render(scene,cam);
+ })();
+ return true;
+}
+try{world=build()}catch(e){console.error(e)}
+start();
+</script>
+
+</body></html>
